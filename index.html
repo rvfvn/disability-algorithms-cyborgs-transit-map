@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A subway-map study guide connecting readings on disability, algorithms, and cyborg futures.">
+<title>Crip Transit System Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, confident and plain like transit signage
+   IDEA a metro system map: lines are big ideas, stations are readings, transfers are connections
+   PICTURE the schematic map itself, with a trip planner that animates a train between any two readings
+   COLOUR white ground (deep charcoal at night), black ink, seven line colours each with a letter bullet
+   TYPE Overpass (descended from US highway signage, and named for the thing Winner wrote about)
+   LAYOUT laptop: map left, station panel right; under 1180px the panel stacks below the map */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171b,#f0f0ec);--mute:light-dark(#5b6068,#a7abb2);--surf:light-dark(#f3f3f0,#1c1f24);--rule:light-dark(#d9d9d4,#33373e);--T:#d7263d;--W:#1d5fbf;--K:#16884a;--P:#ee7a00;--C:#7c3fa3;--R:#e9b900;--I:#00949f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:16px;top:8px;background:var(--ink);color:var(--bg);padding:8px 12px;z-index:9}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+header.band{padding-bottom:16px}
+main.band{padding-top:18px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px;font-weight:800}
+h3{font-size:19px;line-height:1.2;margin:0 0 6px;font-weight:800}
+.sub{margin:8px 0 0;font-size:17px;color:var(--mute);max-width:62ch}
+.how{display:flex;gap:18px;flex-wrap:wrap;margin:0;padding:0;list-style:none;font-size:15px}
+.how li{display:flex;gap:8px;align-items:center}
+.how b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);font-size:13px}
+.alert{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px);font-size:15px}
+.alert strong{white-space:nowrap}
+.alert .bul{flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 6px;border-radius:24px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);font:600 15px Overpass,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--surf)}
+.chip:focus-visible,.st:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--W);outline-offset:2px}
+.bul{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:800 15px Overpass,sans-serif;flex:none}
+.bul.R{color:#15171b}
+.bul.sm{width:24px;height:24px;font-size:13px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+.mapbox{overflow-x:auto;border:2px solid var(--rule);border-radius:14px;background:var(--bg)}
+.mapbox svg{display:block;width:100%;min-width:640px;height:auto}
+.panel{position:sticky;top:16px;background:var(--surf);border-radius:14px;padding:22px;max-height:calc(100vh - 32px);overflow:auto}
+.kick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.panel h3{font-size:24px}
+.reading{margin:0 0 12px;color:var(--mute);font-size:15px}
+.core{font-size:17px;font-weight:600;margin:0 0 12px}
+.panel ul{margin:0 0 14px;padding-left:20px}
+.panel li{margin-bottom:6px}
+.terms{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.terms span{font-size:13px;border:1.5px solid var(--rule);border-radius:12px;padding:2px 10px}
+.note{font-size:13px;color:var(--mute);margin:-6px 0 14px}
+.xfer{border-top:2px solid var(--rule);padding-top:12px;margin-top:4px}
+.hop{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;margin:10px 0;font-size:15px}
+.hop button{all:unset;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.gapnote{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+.st{cursor:pointer}
+.st text{font-family:Overpass,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.st .nm{font-size:19px;font-weight:800;fill:var(--ink)}
+.st .au{font-size:15px;fill:var(--mute)}
+.st circle.dot{fill:var(--bg);stroke:var(--ink);stroke-width:3.5}
+.st.on circle.dot{fill:var(--ink)}
+.st:hover circle.dot{stroke-width:5}
+.ln path{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s}
+.dim .ln path{opacity:.13}
+.dim .ln.hl path{opacity:1}
+#route path{fill:none;stroke:var(--ink);stroke-width:16;stroke-linecap:round;stroke-linejoin:round;opacity:.16}
+#token{fill:var(--ink);stroke:var(--bg);stroke-width:3}
+.planner{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px}
+.ctl{display:grid;gap:12px;align-content:start}
+label{font-weight:600;font-size:15px}
+select{width:100%;min-height:46px;font:16px Overpass,sans-serif;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{min-height:46px;font:800 16px Overpass,sans-serif;border:0;border-radius:10px;background:var(--ink);color:var(--bg);cursor:pointer;padding:0 18px}
+.itin{margin:0;padding:0;list-style:none;border-left:4px solid var(--rule);padding-left:18px}
+.itin li{margin:0 0 14px;position:relative}
+.itin .xf{font-weight:800}
+.itin li::before{content:"";position:absolute;left:-29px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.card{background:var(--surf);border-radius:14px;padding:18px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:10px 0 0;font-size:15px}
+.vs div{border-top:3px solid var(--ink);padding-top:6px}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:10px 0 12px;padding:0;list-style:none}
+.strip li{display:flex;align-items:center;font-size:15px;font-weight:600}
+.strip li+li::before{content:"";width:22px;height:6px;border-radius:3px;background:currentColor;margin:0 4px;opacity:.9}
+.strip .s{color:var(--ink);white-space:nowrap}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:800;min-height:32px}
+.edges{margin:0;padding-left:20px;font-size:15px}
+.edges li{margin-bottom:8px}
+.why{columns:3 260px;column-gap:32px}
+.why p{margin:0 0 14px;break-inside:avoid}
+.src{font-size:14px;color:var(--mute);columns:2 360px;column-gap:32px;padding-left:18px}
+.src li{margin-bottom:6px;break-inside:avoid}
+.alt{background:var(--surf)}
+@media(max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.planner{grid-template-columns:minmax(0,1fr)}.vs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ln path{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#lineguide">Skip to the text version of the map</a>
+
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Crip Transit Authority</h1>
+      <p class="sub">System map for <i>Disability, Algorithms &amp; Cyborg Futures</i>. Seven lines of ideas run through eleven readings and two earlier weeks. Transfer stations are where readings talk to each other.</p>
+    </div>
+    <ol class="how" aria-label="How to ride">
+      <li><b>1</b>Tap a station for the reading's core</li>
+      <li><b>2</b>Tap a line to ride one idea</li>
+      <li><b>3</b>Plan a trip between any two readings</li>
+    </ol>
+  </div>
+</header>
+
+<div class="alert" role="note"><span class="bul sm" style="background:var(--P)">P</span><p style="margin:0"><strong>Service advisory at Case-Mix Junction.</strong> Nebraska's interRAI tool cut care funding for nearly 900 people with developmental disabilities (NBC News, Sept. 2026). By January, 238 families had appealed and none had won a reversal. LB 958 now requires supervisor review of any downgrade. Service is extending to Ohio and Indiana.</p></div>
+
+<main class="band" id="map">
+  <div class="wrap">
+    <div class="legend" id="legend" aria-label="Lines: select one to highlight it"></div>
+    <div class="main" style="margin-top:14px">
+      <div class="mapbox" id="mapbox"><svg id="svg" viewBox="20 0 1200 680" role="group" aria-label="Transit map of the readings. Stations are focusable; press Enter to open one."></svg></div>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </div>
+</main>
+
+<section class="band alt" id="planner">
+  <div class="wrap planner">
+    <div class="ctl">
+      <h2>Trip planner</h2>
+      <p style="margin:0">Pick any two readings. The route is a chain of connections you can write an essay paragraph from: each stop explains one link.</p>
+      <label for="from">From</label><select id="from"></select>
+      <label for="to">To</label><select id="to"></select>
+      <button class="btn" id="swap" type="button">Swap direction</button>
+    </div>
+    <div><h3 id="tripTitle"></h3><p id="tripMeta" class="reading"></p><ol class="itin" id="itin"></ol></div>
+  </div>
+</section>
+
+<section class="band" id="gaps">
+  <div class="wrap">
+    <h2>Mind the gap</h2>
+    <p class="sub" style="margin:-6px 0 18px">Places where readings that share a line actually disagree. These make the best exam answers.</p>
+    <div class="grid2" id="gapGrid"></div>
+  </div>
+</section>
+
+<section class="band alt" id="lineguide">
+  <div class="wrap">
+    <h2>Line guide</h2>
+    <p class="sub" style="margin:-6px 0 18px">The whole map as text, line by line, with an end-of-line exam question for each.</p>
+    <div class="grid2" id="lineGrid"></div>
+  </div>
+</section>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <h2>Why a transit map</h2>
+    <div class="why">
+      <p><b>Winner's overpasses were transit politics.</b> Low bridges on Long Island parkways kept buses, and the people who rode them, away from the beach. A route map is a way of asking who a system lets through.</p>
+      <p><b>Disabled activists fought for transit with their bodies.</b> In 1978 the Denver "Gang of 19" blocked city buses with their wheelchairs to demand lifts. ADAPT grew out of that fight for accessible public transit.</p>
+      <p><b>Maps are access-making.</b> Hamraie and Fritsch point to Mapping Access, where disabled and nondisabled people map buildings together. Maps are visual, though, so this one has a full text version, letter bullets for colour-blind riders, and keyboard-reachable stations.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band alt">
+  <div class="wrap">
+    <h2>Sources</h2>
+    <ol class="src" id="src"></ol>
+  </div>
+</footer>
+
+<script>
+{
+const ORDER=['T','W','K','P','C','R','I'];
+const LINES={
+T:{name:'Technoableism Line',def:'Treating disability as a problem and technology as its fix. Disabled people become the backdrop for designers’ heroism.',stops:['HA','SH','HF','SU','WJ'],
+ q:'Shew and Hamraie & Fritsch both criticize "tech as fix." Using Shuey et al., describe a design process that avoids it.',
+ a:'Technoableism (Shew) and "disability technoscience" (Hamraie & Fritsch) design for disabled people: hackathons, "need knowers" vs "solution experts," cure narratives. Shuey et al. recruit disabled community members as paid consultants, treating lived experience as expertise. Bonus: contrast with Trewin’s more optimistic tech-can-help view in Hao.'},
+W:{name:'Who Counts Line',def:'Systems built on norms and categories decide whose work, needs, or bodies register at all. People outside the norm become noise or go uncounted.',stops:['HC','HA','GI','CD','NB'],
+ q:'Why can’t a standard bias audit catch an algorithm that harms disabled people? Use Givens and Hao, then apply it to Nebraska’s funding tiers.',
+ a:'The four-fifths rule compares group selection rates, but disability is varied and often undisclosed, so the group data doesn’t exist (Givens). ML learns norms and misjudges outliers; hiding disability status fails because it leaks through proxies like test speed (Hao/Trewin). Nebraska: a hard tier cutoff means a 0.01 score difference decides funding.'},
+K:{name:'Knowers & Makers Line',def:'Expertise comes from lived experience. The people closest to the work or the body know things institutions don’t credit.',stops:['HC','SH','HF','SU','WJ','FO'],
+ q:'Compare the human computers with the disabled makers in the manifesto as "experts without status." What changes when that expertise is paid, as in Shuey et al.?',
+ a:'Computers caught bad data and redesigned tools but were classed below engineers and left off bylines. Disabled tinkerers (Loomer, Hotchkiss) are treated as users, not engineers. Paying disabled consultants recognizes knowledge as labor; Forlano and Wells-Jensen show what that knowledge reveals (failures, non-visual skills).'},
+P:{name:'Built-in Politics Line',def:'Winner’s idea that artifacts can settle political questions through design. An algorithm can make policy without a vote.',stops:['WI','GI','CD','NB','RW'],
+ q:'Apply Winner’s "design settles a political question" to interRAI. Where was the decision window, and who was in it?',
+ a:'Winner: choice is widest before adoption, then hardens. Arkansas lost in court partly for skipping notice-and-comment (CDT). In Nebraska the scoring logic and tier cutoffs set budgets; families and lawmakers responded only after cuts (LB 958). R. Williams: stigma lets such systems look neutral.'},
+C:{name:'Cyborg Line',def:'Disabled people are the real, everyday cyborgs. Fantasies of seamless human-machine fusion erase them.',stops:['WJ','DW','FO','HF','RW'],
+ q:'Why do D. Williams, Forlano, and Hamraie & Fritsch all treat the cyborg as a political identity more than a hardware one?',
+ a:'D. Williams: cyborg theory chased space and enhancement and skipped disabled people already living with tech. Forlano: a disabled cyborg through commitment to cyborg politics, not just devices. The manifesto (via Kafer) criticizes Haraway’s cyborg for assuming smooth fusion; disabled people are cyborgs through political practice.'},
+R:{name:'Breakdown & Repair Line',def:'Failure is the normal state of sociotechnical systems, and someone always does the repair work, usually unseen.',stops:['WJ','FO','RW','NB'],
+ q:'Forlano says failure is the default. Who does the repair work in Nebraska’s interRAI system, and what does that show about where costs land?',
+ a:'Families find and contest errors (49 issues flagged in one assessment; seven formula errors found by two parent-professionals), under a 10-day appeal clock, with zero reversals. Repair labor lands on the people being scored. Contrast Wells-Jensen, who builds for failure in advance.'},
+I:{name:'Interdependence Line',def:'Everyone depends on others. Disability politics treats care networks as a strength, not a failure of independence.',stops:['SH','HF','NB','CD'],
+ q:'How does an individual needs score misread interdependent care? Connect Shew, the manifesto, and the ADA integration mandate.',
+ a:'Shew: move from independence to interdependence. Manifesto: interdependence as political technology (504 sit-in). interRAI scores one person, not the household network keeping them at home. CDT: cuts that push people toward institutions may violate the integration mandate; NBC reported a factor that lowered scores for people never institutionalized.'}
+};
+const ST={
+HC:{x:130,y:130,lab:'up',n:'West Area',au:'Golemba · earlier week',r:'Human Computers: The Women in Aeronautical Research — Beverly Golemba (1995)',wk:'Earlier week',
+ core:'NACA’s women computers were a hidden flight system: expert data work classified as routine, paid less, and left off bylines.',
+ els:['Calculation was judgment: catching implausible readings and double-checking each sheet (the red-dot system).','Job titles ("Computer" vs. "Engineer") set pay and credit regardless of skill.','The segregated West Area pool shows status was raced as well as gendered.'],
+ t:['classification','invisible labor','verification']},
+WI:{x:110,y:410,lab:'down',n:'Moses Overpass',au:'Winner · earlier week',r:'Do Artifacts Have Politics? — Langdon Winner (1980)',wk:'Earlier week',
+ core:'Artifacts can embody politics: a design can settle who gets access, and some systems favor particular kinds of authority.',
+ els:['Path 1: a chosen design settles a conflict (low overpasses kept buses off the parkways).','Path 2: some systems require or favor an authority structure (nuclear vs. solar).','Choice is widest before adoption; afterward it hardens into infrastructure.'],
+ t:['design as legislation','lock-in','decision window']},
+GI:{x:270,y:410,lab:'right',n:'Four-Fifths St',au:'Givens · 2020',r:'How Algorithmic Bias Hurts People With Disabilities — Alexandra Reeve Givens, Slate (2020)',wk:'This module',
+ core:'Disability is the overlooked category in algorithmic fairness, and the standard audits can’t detect it.',
+ els:['Hiring AI (video analysis, online games, resume screens) penalizes traits linked to disability.','Vendor "bias audits" use the 1970s four-fifths rule, which needs group data that disability lacks.','Fixes: examine the variables, test job-relevance, real accommodations, updated EEOC guidance.'],
+ t:['four-fifths rule','adverse impact','disclosure']},
+CD:{x:270,y:600,lab:'down',n:'Ledgerwood Courthouse',au:'Brown, CDT · 2020',r:'What Happens When Computer Programs Automatically Cut Benefits That Disabled People Rely on to Survive — Ly Xīnzhèn Zhǎngsūn Brown, CDT (2020)',wk:'This module',
+ core:'When algorithms cut disability benefits, advocates fight back in court on three legal theories.',
+ els:['Arkansas 2016: an algorithm replaced nurses’ judgment and cut home care from 56 to 32 hours a week.','Theories: due process, notice-and-comment rulemaking, the ADA integration mandate.','Wins happen (Arkansas dropped the tool), but relief isn’t always lasting.'],
+ t:['due process','rulemaking','integration mandate']},
+NB:{x:550,y:600,lab:'down',n:'Case-Mix Junction',au:'NBC News · 2026',r:'InterRAI in Nebraska, 6 years later — NBC News "Disabled and Denied" (Hixenbaugh, Sept. 2026), with Nebraska reporting',wk:'This module',
+ core:'Six years after Arkansas, Nebraska’s interRAI tool cut funding for nearly 900 people with developmental disabilities.',
+ els:['A case-mix score sorts people into funding tiers; hard cutoffs make tiny score changes decisive.','Appeals: 238 filed by January, zero reversed. Families and professionals documented assessment errors.','LB 958 adds supervisor review of any downgrade; the tool is spreading to Ohio and Indiana.'],
+ t:['case-mix index','funding tier','appeal'],note:'NBC’s article is paywalled; details here come from Flatwater Free Press, Nebraska Examiner, KFF and summaries of NBC.'},
+HF:{x:550,y:410,lab:'downleft',n:'Curb Cut Central',au:'Hamraie & Fritsch · 2019',r:'Crip Technoscience Manifesto — Aimi Hamraie & Kelly Fritsch, Catalyst (2019)',wk:'This module',
+ core:'Disabled people are knowers and makers who remake the world; technology should be made by and with them, not for them.',
+ els:['"Disability technoscience" designs for disabled people; crip technoscience is made by and with them.','Four commitments: knowers & makers · access as friction · interdependence as political technology · disability justice.','Technology is "non-innocent": it can both produce and dismantle injustice.'],
+ t:['crip','access as friction','interdependence','non-compliance']},
+HA:{x:270,y:270,lab:'left',n:'Outlier Ave',au:'Hao · 2018',r:'Can You Make an AI That Isn’t Ableist? — Karen Hao, MIT Technology Review (2018)',wk:'This module',
+ core:'AI learns norms and disabled people often fall outside them; IBM’s Shari Trewin thinks careful design could fix that.',
+ els:['Disability is varied, changes over time, and is private, so fairness is hard to test.','Hiding disability status doesn’t help: it leaks through other data (slower test times with a screen reader).','Fixes: diverse data, rule-based layers, measuring impact on people, including affected groups.'],
+ t:['outlier','proxy','privacy dilemma']},
+SH:{x:410,y:270,lab:'upright',n:'Fix-It Plaza',au:'Shew · 2020',r:'Ableism, Technoableism, and Future AI — Ashley Shew, IEEE Technology and Society Magazine (2020)',wk:'This module',
+ core:'Ableism shapes what we imagine AI is for; technoableism treats disability as a problem technology should solve.',
+ els:['Technoableism: tech as cure, designer as hero, disabled people as backdrop.','Media tropes (fakers, "bitter cripples," inspirational overcomers) steer what gets built and funded.','Disabled people already hack and retrofit; their dissatisfaction with tech is expertise.'],
+ t:['technoableism','solutionism','inspiration porn'],note:'Full text is behind IEEE login; summarized from the abstract and Shew’s 2021 talk on the same topic.'},
+SU:{x:690,y:270,lab:'up',n:'Consultants’ Row',au:'Shuey et al. · 2025',r:'Beyond Critique: Bringing the Humanities into Technology Research — Shuey, Afsari, Azamnia, Burning, Frommer, Shew & D. Williams, IEEE ETHICS (2025)',wk:'This module',
+ core:'Move past critique: hire disabled community members as paid consultants on technology projects.',
+ els:['Disabled people build embodied tech expertise just by living in a technoableist world.','"Disability-forward research consulting" recruits consultants across all types of disability.','Treats lived experience and the humanities as research inputs, a fix for epistemic injustice.'],
+ t:['disability-forward','epistemic justice'],note:'Summarized from the abstract.'},
+WJ:{x:880,y:270,lab:'up',n:'Launch Pad',au:'Wells-Jensen · 2018',r:'The Case for Disabled Astronauts — Sheri Wells-Jensen, Scientific American (2018)',wk:'This module',
+ core:'Disabled astronauts could make long missions safer, so they shouldn’t be excluded and may deserve a slight preference.',
+ els:['A blind crew member isn’t stopped by smoke or a blackout (the 1997 Mir fire).','Build braille/audio displays and tactile suits from the start.','Disability will happen in space; disabled crew and adaptive gear already aboard add redundancy.'],
+ t:['redundancy','design from the start']},
+DW:{x:1020,y:270,lab:'right',n:'Heavenly Bodies',au:'D. Williams · 2019',r:'Heavenly Bodies: Why It Matters That Cyborgs Have Always Been About Disability, Mental Health, and Marginalization — Damien P. Williams (2019)',wk:'This module',
+ core:'Cyborgs have always been about disability; the route to a biotech future runs through disabled people’s present.',
+ els:['Cyborg theory chased space travel and augmentation fantasies.','It overlooked disabled, mentally ill, and marginalized people already living with integrated tech.','Ethics of future biotech should start from those present-day lives.'],
+ t:['cyborg','bodymind'],note:'Summarized from the abstract.'},
+RW:{x:880,y:550,lab:'right',n:'Uncanny Valley',au:'R. Williams · 2022',r:'All Robots Are Disabled — Rua M. Williams, Robophilosophy (2022)',wk:'This module',
+ core:'We read robots through a deficit lens, and that disability stigma props up exploitative systems.',
+ els:['Humanoid robots are judged by their failures; factory robots are noticed only when they break.','Disabled people are the "common cyborgs," living at the body-technology interface.','A "cripped" reading of human-robot relations points toward liberation from colonial, plantation, and carceral legacies.'],
+ t:['deficit lens','common cyborgs','cripping'],note:'Summarized from the abstract; the course PDF has the case studies.'},
+FO:{x:880,y:410,lab:'right',n:'Auto Mode Off',au:'Forlano · 2023',r:'Living Intimately with Machines: Can AI Be Disabled? — Laura Forlano, Interactions (2023)',wk:'This module',
+ core:'AI is disabled: error-prone and failing. Treat that as the normal condition and design for it.',
+ els:['Autoethnography of her insulin pump: sleep lost to alerts, broken parts, 12 hours without insulin.','AI is disabled four ways: internal faults, contextual misfit, refusal, creative reimagining.','Calls for "crip HCI": design for failure and center disabled people’s knowledge.'],
+ t:['cyborg disability','autoethnography','crip HCI']}
+};
+const VIA={'HC-SH':[[270,130]],'HF-RW':[[690,550]],'NB-RW':[[830,600]]};
+const E={
+'T:HA-SH':'Hao’s source, Trewin, hopes better data could make AI reduce bias. Shew would ask who decided disability was the problem to solve; the optimism is itself a tech-as-fix story unless disabled people lead.',
+'T:SH-HF':'Shew names the attitude (tech as cure, designer as hero). Hamraie & Fritsch name its institutional form, "disability technoscience," where hackathons cast disability as a problem in search of a solution.',
+'T:HF-SU':'Shuey et al. put the manifesto into practice: paid disabled consultants turn "designing for" into "designing with."',
+'T:SU-WJ':'Both flip the deficit script: Shuey’s consultants and Wells-Jensen’s blind astronaut are assets a project needs, not problems it solves.',
+'W:HC-HA':'NACA’s job classes made expert women "routine" and dropped them from bylines. ML does something similar to people who don’t fit its norm. In both, the counting system produces the invisibility.',
+'W:HA-GI':'Same problem, two angles: Trewin says ML struggles with outliers; Givens says the audits meant to catch bias can’t either, because the four-fifths rule needs group data disability lacks.',
+'W:GI-CD':'Givens warns disability bias is hard to detect statistically. CDT shows what happens once it’s built in: an Idaho court faulted an algorithm built on limited, unreliable data with no regular audits.',
+'W:CD-NB':'Arkansas 2016 to Nebraska 2025: nurse judgment replaced by a score, then deep cuts. One Nebraskan sat 0.01 above a tier line; the cutoff, not the care need, set the budget.',
+'K:HC-SH':'The computers caught bad data and redesigned their tools, yet were classed as clerical. Shew sees the same dismissal of disabled people’s tech know-how, and the "bitter cripple" label for anyone who complains.',
+'K:SH-HF':'Shew says value disabled stories and lifehacks. The manifesto’s first commitment makes it a principle: disabled people are designers of everyday life (Loomer’s wheelchair repairs, Hotchkiss’s Whirlwind chairs).',
+'K:HF-SU':'Shuey et al. build the infrastructure for that expertise by recruiting disabled community members as paid consultants, treating their knowledge as labor worth paying for.',
+'K:SU-WJ':'Wells-Jensen makes the expertise case in space: a blind crew member already knows how to work without sight, exactly what a smoke-filled module demands.',
+'K:WJ-FO':'Forlano is her own expert witness: years of living with her insulin pump reveal failures that designers who never wore it would miss.',
+'P:WI-GI':'Moses’s low overpasses kept buses, and their riders, off the parkways. Hiring algorithms trained on "successful" employees quietly filter out applicants unlike them. Neither needs a written rule to exclude.',
+'P:GI-CD':'Givens wants the EEOC to update 1970s rules. CDT’s notice-and-comment win in Arkansas shows law can force the political choice back into public view.',
+'P:CD-NB':'Winner: choice is widest before adoption. Arkansas lost partly for skipping public notice. Nebraska families got LB 958 only after the cuts landed.',
+'P:NB-RW':'R. Williams argues stigma sustains exploitative systems. With zero appeal reversals, Nebraska’s "neutral" tool becomes policy nobody voted on.',
+'C:WJ-DW':'Both look to space. Wells-Jensen wants disabled astronauts now; D. Williams warns that space-age cyborg dreams ignore people already living with integrated tech.',
+'C:DW-FO':'Forlano is the cyborg D. Williams says theory forgot: her pump and sensor keep her alive, with all the lost sleep and breakdowns that entails.',
+'C:FO-HF':'Forlano calls herself a disabled cyborg by politics, not hardware. The manifesto cites Kafer making the same move: disabled people are cyborgs through political practice, not prosthetics.',
+'C:HF-RW':'The manifesto faults Haraway’s cyborg for assuming disabled bodies blend smoothly into machines. R. Williams’s "common cyborgs" show the friction and stigma at that interface.',
+'R:WJ-FO':'Wells-Jensen plans for failure (lights out, fire, an injured crewmate) and treats disabled crew as redundancy. Forlano says failure is ordinary and design should start from it.',
+'R:FO-RW':'Forlano: AI is disabled because it errs. R. Williams: we notice robots only when they break. Both turn the deficit lens onto machines.',
+'R:RW-NB':'Nebraska’s tool fails and families repair it: one father flagged 49 problems in his son’s assessment; two parent-professionals found seven errors in the state’s formula.',
+'I:SH-HF':'Shew’s call to move from independence to interdependence is the manifesto’s third commitment, shown in the 504 sit-in’s ASL relays and rigged air conditioning.',
+'I:HF-NB':'interRAI scores one person. It can’t see the care networks families built, like Susan Browne’s nonprofit for her two sons, which the cuts are now unraveling.',
+'I:NB-CD':'CDT’s third theory, the ADA integration mandate, targets cuts that push people toward institutions. NBC reported a factor that lowered scores for people never institutionalized, penalizing families who kept relatives home.'
+};
+const GAPS=[
+{a:'HA',b:'SH',q:'Can better AI fix ableism?',x:'Trewin (in Hao): yes, with diverse data, outlier-aware methods, and impact testing.',y:'Shew: the urge to fix disability with tech is the problem; who chose the goal matters more than accuracy.'},
+{a:'GI',b:'HA',q:'Collect more disability data, or less?',x:'Givens: audits need richer disability data, or bias stays invisible.',y:'Trewin and Shew: disability data can re-identify people and feed surveillance of benefit claimants.'},
+{a:'WJ',b:'HF',q:'Should inclusion be argued by usefulness?',x:'Wells-Jensen: disabled crew make missions safer, so include them.',y:'Hamraie & Fritsch: rejects productivity as a requirement for existence. Is the safety argument a smart strategy or a trap?'},
+{a:'FO',b:'RW',q:'What does calling machines "disabled" do?',x:'Forlano: it reframes failure as normal and worth designing for.',y:'R. Williams: it exposes how stigma works, since we treat robots the way society treats disabled people. Does the metaphor stretch disability or shrink it to malfunction?'},
+{a:'NB',b:'WI',q:'Consistency for whom?',x:'Nebraska DHHS: one scoring logic replaced uneven assessors, and 717 more people reached services.',y:'Families: errors, hard cutoffs, zero reversals. Winner would ask whose order the consistent design enforces.'}
+];
+const SRC=['Golemba, B. (1995). Human Computers: The Women in Aeronautical Research. NASA Langley.','Winner, L. (1980). Do Artifacts Have Politics? Daedalus, 109(1).','Givens, A. R. (2020, Feb. 6). How Algorithmic Bias Hurts People With Disabilities. Slate / Future Tense.','Brown, L. X. Z. (2020, Oct. 21). What Happens When Computer Programs Automatically Cut Benefits That Disabled People Rely on to Survive. Center for Democracy & Technology.','Hixenbaugh, M. (2026, Sept. 8). A secretive computer algorithm is taking caregiving money away from disabled people. NBC News.','Herbers, D. (2026, Apr. 14). Benefits slashed: Nebraska disability switch leaves hundreds desperate for help. Flatwater Free Press.','Nebraska Examiner (2026, Sept. 9). Parents, professionals highlight errors in Nebraska assessment for developmentally disabled.','Hamraie, A., & Fritsch, K. (2019). Crip Technoscience Manifesto. Catalyst, 5(1), 1–34.','Hao, K. (2018, Nov. 28). Can you make an AI that isn’t ableist? MIT Technology Review.','Shew, A. (2020). Ableism, Technoableism, and Future AI. IEEE Technology and Society Magazine, 39(1), 40–85.','Shuey, O., et al. (2025). Beyond Critique: Bringing the Humanities into Technology Research. IEEE ETHICS 2025.','Wells-Jensen, S. (2018, May 30). The Case for Disabled Astronauts. Scientific American.','Williams, D. P. (2019). Heavenly Bodies. SSRN 3401342.','Williams, R. M. (2022). All Robots Are Disabled. In Social Robots in Social Institutions (FAIA 366), 229–238.','Forlano, L. (2023). Living Intimately with Machines: Can AI Be Disabled? Interactions, 30(1), 24–29.'];
+
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const ck=(a,b)=>[a,b].sort().join('-');
+const bul=(L,sm)=>`<span class="bul ${L}${sm?' sm':''}" style="background:var(--${L})" aria-hidden="true">${L}</span>`;
+const linesAt=id=>ORDER.filter(L=>LINES[L].stops.includes(id));
+const etxt=(L,a,b)=>E[`${L}:${a}-${b}`]||E[`${L}:${b}-${a}`]||'';
+
+/* edges: canonical key -> lines in ORDER */
+const EDGES={};
+ORDER.forEach(L=>{const s=LINES[L].stops;for(let i=0;i<s.length-1;i++){const k=ck(s[i],s[i+1]);(EDGES[k]=EDGES[k]||[]).push(L)}});
+function basePts(k){const [a,b]=k.split('-');return [[ST[a].x,ST[a].y],...(VIA[k]||[]),[ST[b].x,ST[b].y]]}
+function offset(pts,d){
+  const nrm=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);return [-dy/l,dx/l]};
+  return pts.map((p,i)=>{
+    if(i===0){const m=nrm(pts[0],pts[1]);return [p[0]+m[0]*d,p[1]+m[1]*d]}
+    if(i===pts.length-1){const m=nrm(pts[i-1],p);return [p[0]+m[0]*d,p[1]+m[1]*d]}
+    const m1=nrm(pts[i-1],p),m2=nrm(p,pts[i+1]);let mx=m1[0]+m2[0],my=m1[1]+m2[1];const l=Math.hypot(mx,my);mx/=l;my/=l;const c=mx*m1[0]+my*m1[1];
+    return [p[0]+mx*d/c,p[1]+my*d/c]});
+}
+const GAP=7;
+function linePts(L,a,b){const k=ck(a,b),ls=EDGES[k],i=ls.indexOf(L);let p=offset(basePts(k),(i-(ls.length-1)/2)*GAP);if(k.split('-')[0]!==a)p=p.slice().reverse();return p}
+const dstr=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
+
+/* draw map */
+const svg=$('#svg');
+let html='<g id="route"></g>';
+ORDER.forEach(L=>{
+  const s=LINES[L].stops;let g=`<g class="ln" data-l="${L}">`;
+  for(let i=0;i<s.length-1;i++)g+=`<path d="${dstr(linePts(L,s[i],s[i+1]))}" stroke="var(--${L})"/>`;
+  html+=g+'</g>';
+});
+const LAB={up:[0,-38,'middle'],down:[0,34,'middle'],left:[-22,-2,'end'],right:[24,-2,'start'],upright:[14,-30,'start'],downleft:[-16,52,'end']};
+Object.entries(ST).forEach(([id,s])=>{
+  const n=linesAt(id).length,r=n>1?12:8,[dx,dy,an]=LAB[s.lab];
+  html+=`<g class="st" id="st-${id}" data-id="${id}" tabindex="0" role="button" aria-label="${s.n}: ${s.r.replace(/"/g,'&quot;')}. Lines ${linesAt(id).join(', ')}.">
+  <circle class="dot" cx="${s.x}" cy="${s.y}" r="${r}"/>
+  <text class="nm" x="${s.x+dx}" y="${s.y+dy}" text-anchor="${an}">${s.n}</text>
+  <text class="au" x="${s.x+dx}" y="${s.y+dy+17}" text-anchor="${an}">${s.au}</text></g>`;
+});
+html+='<circle id="token" r="9" cx="-50" cy="-50"/>';
+svg.innerHTML=html;
+
+/* legend */
+let activeLine=null,activeSt='HF';
+$('#legend').innerHTML=ORDER.map(L=>`<button type="button" class="chip" data-l="${L}" aria-pressed="false">${bul(L)}${LINES[L].name.replace(' Line','')}</button>`).join('');
+
+function panelStation(id){
+  const s=ST[id],ls=linesAt(id);
+  let x=`<div class="kick">${ls.map(L=>bul(L,1)).join('')}</div><h3>${s.n}</h3><p class="reading">${s.r} · ${s.wk}</p>
+  <p class="core">${s.core}</p><ul>${s.els.map(e=>`<li>${e}</li>`).join('')}</ul>
+  <div class="terms">${s.t.map(t=>`<span>${t}</span>`).join('')}</div>${s.note?`<p class="note">${s.note}</p>`:''}
+  <div class="xfer"><h3 style="font-size:17px">Transfers</h3>`;
+  ls.forEach(L=>{const st=LINES[L].stops,i=st.indexOf(id);[st[i-1],st[i+1]].filter(Boolean).forEach(nb=>{
+    x+=`<div class="hop">${bul(L,1)}<div><button type="button" data-go="${nb}">${ST[nb].n}</button> · ${etxt(L,id,nb)}</div></div>`})});
+  x+='</div>';
+  GAPS.filter(g=>g.a===id||g.b===id).forEach(g=>{x+=`<div class="gapnote"><b>Mind the gap: ${g.q}</b> ${g.a===id?g.x:g.y}</div>`});
+  return x;
+}
+function panelLine(L){
+  const l=LINES[L],s=l.stops;
+  return `<div class="kick">${bul(L)}</div><h3>${l.name}</h3><p class="core">${l.def}</p>
+  <ol class="edges">${s.slice(0,-1).map((a,i)=>`<li><b>${ST[a].n} → ${ST[s[i+1]].n}.</b> ${etxt(L,a,s[i+1])}</li>`).join('')}</ol>
+  <details><summary>End-of-line exam question</summary><p><b>${l.q}</b></p><p>${l.a}</p></details>`;
+}
+function selectStation(id){
+  activeSt=id;activeLine=null;
+  document.querySelectorAll('.st').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+  setLine(null);$('#panel').innerHTML=panelStation(id);
+}
+function setLine(L){
+  activeLine=L;svg.classList.toggle('dim',!!L);
+  document.querySelectorAll('.ln').forEach(g=>g.classList.toggle('hl',g.dataset.l===L));
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.l===L));
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.st');if(g)selectStation(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.st');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectStation(g.dataset.id)}});
+$('#legend').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const L=c.dataset.l;
+  if(activeLine===L){setLine(null);$('#panel').innerHTML=panelStation(activeSt)}else{setLine(L);$('#panel').innerHTML=panelLine(L)}});
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)selectStation(b.dataset.go)});
+
+/* trip planner: fewest stops, transfers cost extra */
+function route(a,b){
+  const adj={};Object.entries(EDGES).forEach(([k,ls])=>{const [p,q]=k.split('-');(adj[p]=adj[p]||[]).push([q,ls]);(adj[q]=adj[q]||[]).push([p,ls])});
+  const best={},q=[{c:0,s:a,l:null,path:[]}];
+  while(q.length){q.sort((m,n)=>m.c-n.c);const cur=q.shift();const key=cur.s+'|'+cur.l;if(best[key]!==undefined)continue;best[key]=cur.c;
+    if(cur.s===b)return cur.path;
+    (adj[cur.s]||[]).forEach(([nx,ls])=>ls.forEach(L=>{const c=cur.c+1+(cur.l&&cur.l!==L?2:0);if(best[nx+'|'+L]===undefined)q.push({c,s:nx,l:L,path:[...cur.path,{a:cur.s,b:nx,L}]})}));
+  }
+  return [];
+}
+const names=Object.entries(ST).sort((m,n)=>m[1].n.localeCompare(n[1].n));
+const opts=names.map(([id,s])=>`<option value="${id}">${s.n} (${s.au.split(' ·')[0]})</option>`).join('');
+$('#from').innerHTML=opts;$('#to').innerHTML=opts;$('#from').value='WI';$('#to').value='FO';
+let anim=null;
+function plan(){
+  const a=$('#from').value,b=$('#to').value,hops=a===b?[]:route(a,b);
+  $('#tripTitle').textContent=`${ST[a].n} to ${ST[b].n}`;
+  const xf=hops.filter((h,i)=>i&&h.L!==hops[i-1].L).length;
+  $('#tripMeta').textContent=a===b?'Pick two different stations.':`${hops.length} stop${hops.length>1?'s':''}, ${xf} transfer${xf===1?'':'s'}`;
+  let out='';
+  hops.forEach((h,i)=>{
+    if(i===0||h.L!==hops[i-1].L)out+=`<li><span class="xf">${i===0?'Board':'Transfer to'} ${bul(h.L,1)} ${LINES[h.L].name} at ${ST[h.a].n}</span></li>`;
+    out+=`<li><b>${ST[h.b].n}</b> — ${etxt(h.L,h.a,h.b)}</li>`;
+  });
+  $('#itin').innerHTML=out;
+  const pts=[];hops.forEach(h=>{const p=linePts(h.L,h.a,h.b);pts.push(...(pts.length?p.slice(1):p))});
+  const rg=$('#route');rg.innerHTML=pts.length?`<path id="rp" d="${dstr(pts)}"/>`:'';
+  const tk=$('#token');if(anim)cancelAnimationFrame(anim);
+  if(!pts.length){tk.setAttribute('cx',-50);return}
+  const rp=$('#rp'),len=rp.getTotalLength(),dur=Math.max(1200,hops.length*650);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){const e=rp.getPointAtLength(len);tk.setAttribute('cx',e.x);tk.setAttribute('cy',e.y);return}
+  const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-((-2*k+2)**2)/2,p=rp.getPointAtLength(e*len);tk.setAttribute('cx',p.x);tk.setAttribute('cy',p.y);if(k<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+$('#from').addEventListener('change',plan);$('#to').addEventListener('change',plan);
+$('#swap').addEventListener('click',()=>{const f=$('#from').value;$('#from').value=$('#to').value;$('#to').value=f;plan()});
+
+/* gaps, line guide, sources */
+$('#gapGrid').innerHTML=GAPS.map(g=>`<div class="card"><h3>${g.q}</h3><div class="vs"><div><b>${ST[g.a].n}</b><br>${g.x}</div><div><b>${ST[g.b].n}</b><br>${g.y}</div></div></div>`).join('');
+$('#lineGrid').innerHTML=ORDER.map(L=>{const l=LINES[L];return `<div class="card"><h3 style="display:flex;gap:10px;align-items:center">${bul(L)}${l.name}</h3><p style="margin:0">${l.def}</p>
+  <ol class="strip" style="color:var(--${L})" aria-label="Stops">${l.stops.map(s=>`<li><span class="s">${ST[s].n}</span></li>`).join('')}</ol>
+  <details><summary>Connections, stop by stop</summary><ol class="edges">${l.stops.slice(0,-1).map((a,i)=>`<li><b>${ST[a].n} → ${ST[l.stops[i+1]].n}.</b> ${etxt(L,a,l.stops[i+1])}</li>`).join('')}</ol></details>
+  <details><summary>End-of-line exam question</summary><p><b>${l.q}</b></p><p>${l.a}</p></details></div>`}).join('');
+$('#src').innerHTML=SRC.map(s=>`<li>${s}</li>`).join('');
+
+selectStation('HF');plan();
+}
+</script>
+</body>
+</html>
