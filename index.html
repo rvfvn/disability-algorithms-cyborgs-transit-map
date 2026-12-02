@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A subway-map study guide connecting readings on disability, algorithms, and cyborg futures.">
-<title>Crip Transit System Map</title>
+<meta name="description" content="Mind the Gap: a transit map of disability, algorithms &amp; cyborgs. A subway-map study guide where lines are big ideas, stations are readings, and transfers connect them.">
+<title>Mind the Gap — A transit map of disability, algorithms &amp; cyborgs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -14,7 +14,8 @@
    PICTURE the schematic map itself, with a trip planner that animates a train between any two readings
    COLOUR white ground (deep charcoal at night), black ink, seven line colours each with a letter bullet
    TYPE Overpass (descended from US highway signage, and named for the thing Winner wrote about)
-   LAYOUT laptop: map left, station panel right; under 1180px the panel stacks below the map */
+   LAYOUT first screen is title, legend, map and station panel; everything else sits below or folds away.
+   Laptop: map left, panel right; under 1180px the panel stacks below the map */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171b,#f0f0ec);--mute:light-dark(#5b6068,#a7abb2);--surf:light-dark(#f3f3f0,#1c1f24);--rule:light-dark(#d9d9d4,#33373e);--T:#d7263d;--W:#1d5fbf;--K:#16884a;--P:#ee7a00;--C:#7c3fa3;--R:#e9b900;--I:#00949f}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -24,46 +25,50 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Seg
 a{color:inherit}
 .skip{position:absolute;left:-999px}
 .skip:focus{left:16px;top:8px;background:var(--ink);color:var(--bg);padding:8px 12px;z-index:9}
-.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
 .wrap{max-width:1360px;margin:0 auto}
-header.band{padding-bottom:16px}
-main.band{padding-top:18px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
-h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
-h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px;font-weight:800}
+.mapsec{padding:0 max(4vw,16px)}
+.band{padding:clamp(48px,6vw,88px) max(4vw,16px) 0}
+header{padding:clamp(20px,2.4vw,32px) max(4vw,16px) 0}
+h1{font-size:clamp(36px,4.6vw,56px);line-height:1;letter-spacing:-.025em;margin:0;font-weight:800}
+h2{font-size:clamp(26px,2.8vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0;font-weight:800}
 h3{font-size:19px;line-height:1.2;margin:0 0 6px;font-weight:800}
-.sub{margin:8px 0 0;font-size:17px;color:var(--mute);max-width:62ch}
-.how{display:flex;gap:18px;flex-wrap:wrap;margin:0;padding:0;list-style:none;font-size:15px}
-.how li{display:flex;gap:8px;align-items:center}
-.how b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);font-size:13px}
-.alert{display:flex;gap:12px;align-items:flex-start;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px);font-size:15px}
-.alert strong{white-space:nowrap}
-.alert .bul{flex:none}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 6px;border-radius:24px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);font:600 15px Overpass,sans-serif;cursor:pointer}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed=true]{border-color:var(--ink);background:var(--surf)}
-.chip:focus-visible,.st:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--W);outline-offset:2px}
-.bul{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:800 15px Overpass,sans-serif;flex:none}
+.sub{margin:8px 0 0;font-size:clamp(17px,1.7vw,21px);font-weight:600;line-height:1.3}
+.how{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.lede{margin:6px 0 0;color:var(--mute);max-width:64ch}
+
+/* line bullets: the one visual key used everywhere */
+.bul{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:800 15px/1 Overpass,sans-serif;flex:none}
 .bul.R{color:#15171b}
 .bul.sm{width:24px;height:24px;font-size:13px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
-.mapbox{overflow-x:auto;border:2px solid var(--rule);border-radius:14px;background:var(--bg)}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:2px 6px;margin:18px 0 0 -7px}
+.chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:7px 14px 7px 7px;border:0;border-radius:24px;background:none;color:var(--ink);font:700 15px Overpass,sans-serif;cursor:pointer}
+.chip:hover{background:var(--surf)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip:focus-visible,.st:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--W);outline-offset:2px}
+
+/* map + panel */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px 40px;align-items:start;margin-top:8px}
+.mapbox{overflow-x:auto}
 .mapbox svg{display:block;width:100%;min-width:640px;height:auto}
-.panel{position:sticky;top:16px;background:var(--surf);border-radius:14px;padding:22px;max-height:calc(100vh - 32px);overflow:auto}
-.kick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.panel h3{font-size:24px}
-.reading{margin:0 0 12px;color:var(--mute);font-size:15px}
-.core{font-size:17px;font-weight:600;margin:0 0 12px}
-.panel ul{margin:0 0 14px;padding-left:20px}
+.advisory{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;margin-top:8px;padding:8px 14px 8px 10px;border:0;background:var(--ink);color:var(--bg);font:15px/1.35 Overpass,sans-serif;text-align:left;cursor:pointer}
+.advisory .go{margin-left:auto;font-weight:800;padding-left:8px}
+.advisory:hover .msg{text-decoration:underline;text-underline-offset:3px}
+.panel{position:sticky;top:16px;padding:6px 0 6px 28px;border-left:2px solid var(--rule);max-height:calc(100vh - 32px);overflow:auto}
+.kick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.panel h3{font-size:26px;line-height:1.1}
+.reading{margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.45}
+.core{font-size:18px;font-weight:700;line-height:1.4;margin:0 0 12px}
+.panel ul{margin:0 0 12px;padding-left:20px}
 .panel li{margin-bottom:6px}
-.terms{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
-.terms span{font-size:13px;border:1.5px solid var(--rule);border-radius:12px;padding:2px 10px}
-.note{font-size:13px;color:var(--mute);margin:-6px 0 14px}
-.xfer{border-top:2px solid var(--rule);padding-top:12px;margin-top:4px}
+.terms,.note{font-size:13px;color:var(--mute);margin:0 0 6px}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:24px 0 6px}
 .hop{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;margin:10px 0;font-size:15px}
 .hop button{all:unset;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:3px}
-.gapnote{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+.gapq{font-size:15px;margin:0}
+
+/* map drawing */
 .st{cursor:pointer}
 .st text{font-family:Overpass,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 .st .nm{font-size:19px;font-weight:800;fill:var(--ink)}
@@ -76,110 +81,131 @@ h3{font-size:19px;line-height:1.2;margin:0 0 6px;font-weight:800}
 .dim .ln.hl path{opacity:1}
 #route path{fill:none;stroke:var(--ink);stroke-width:16;stroke-linecap:round;stroke-linejoin:round;opacity:.16}
 #token{fill:var(--ink);stroke:var(--bg);stroke-width:3}
-.planner{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px}
-.ctl{display:grid;gap:12px;align-content:start}
-label{font-weight:600;font-size:15px}
-select{width:100%;min-height:46px;font:16px Overpass,sans-serif;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
-.btn{min-height:46px;font:800 16px Overpass,sans-serif;border:0;border-radius:10px;background:var(--ink);color:var(--bg);cursor:pointer;padding:0 18px}
-.itin{margin:0;padding:0;list-style:none;border-left:4px solid var(--rule);padding-left:18px}
-.itin li{margin:0 0 14px;position:relative}
-.itin .xf{font-weight:800}
-.itin li::before{content:"";position:absolute;left:-29px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
-.card{background:var(--surf);border-radius:14px;padding:18px}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:10px 0 0;font-size:15px}
-.vs div{border-top:3px solid var(--ink);padding-top:6px}
-.strip{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:10px 0 12px;padding:0;list-style:none}
-.strip li{display:flex;align-items:center;font-size:15px;font-weight:600}
-.strip li+li::before{content:"";width:22px;height:6px;border-radius:3px;background:currentColor;margin:0 4px;opacity:.9}
-.strip .s{color:var(--ink);white-space:nowrap}
-details{margin-top:8px}
-summary{cursor:pointer;font-weight:800;min-height:32px}
-.edges{margin:0;padding-left:20px;font-size:15px}
-.edges li{margin-bottom:8px}
-.why{columns:3 260px;column-gap:32px}
-.why p{margin:0 0 14px;break-inside:avoid}
-.src{font-size:14px;color:var(--mute);columns:2 360px;column-gap:32px;padding-left:18px}
-.src li{margin-bottom:6px;break-inside:avoid}
-.alt{background:var(--surf)}
-@media(max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}}
-@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.planner{grid-template-columns:minmax(0,1fr)}.vs{grid-template-columns:minmax(0,1fr)}}
+
+/* rail: a line drawn as a vertical strip of station circles (itinerary, line lists) */
+.rail{margin:0;padding:0 0 0 22px;list-style:none;border-left:6px solid var(--c,var(--rule));margin-left:5px}
+.rail>li{position:relative;margin:0 0 14px}
+.rail>li:last-child{margin-bottom:0}
+.rail>li::before{content:"";position:absolute;left:-36px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3.5px solid var(--ink)}
+.rail .xf{font-weight:800}
+.rail .au{color:var(--mute);font-size:14px}
+.rail .conn{margin:2px 0 0;font-size:15px}
+
+/* trip planner */
+.tripctl{display:flex;flex-wrap:wrap;align-items:end;gap:12px 16px;margin:20px 0 28px}
+.fld{display:grid;gap:4px;flex:1 1 220px;max-width:360px}
+label{font-weight:700;font-size:14px}
+select{width:100%;min-height:46px;font:16px Overpass,sans-serif;padding:8px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn{min-height:46px;font:800 16px Overpass,sans-serif;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer;padding:0 20px}
+.trip{max-width:920px}
+.trip h3{margin:0}
+.trip .reading{margin:2px 0 18px}
+
+/* folds: every <details> opens with a station circle that fills when open */
+.fold>summary{display:flex;gap:14px;align-items:flex-start;list-style:none;cursor:pointer;padding:10px 0;font-weight:800}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;background:var(--bg);border:3.5px solid var(--ink)}
+.fold[open]>summary::before{background:var(--ink)}
+.fold>.in{padding:4px 0 12px 30px}
+
+/* mind the gap */
+.gaplist{margin:16px 0 0;padding:0;list-style:none;max-width:980px}
+.gaplist>li+li{border-top:1px solid var(--rule)}
+.gaplist .q{display:block;font-size:19px;line-height:1.3}
+.gaplist .who{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;font-size:15px}
+.vs>div{border-top:3px solid var(--ink);padding-top:8px}
+
+/* text version */
+.textmap>summary{font-size:clamp(22px,2.2vw,28px);align-items:center}
+.textmap>summary::before{margin-top:0}
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:44px 56px;margin-top:20px}
+.tline h3{display:flex;gap:10px;align-items:center;font-size:21px}
+.tline>p{margin:0 0 16px}
+.tline .fold{margin-top:16px}
+.tline .fold>summary{font-size:15px;padding:6px 0}
+.tline .fold>.in p{margin:0 0 8px;font-size:15px}
+.examq{font-weight:700;margin:0}
+
+/* footer */
+footer{padding:clamp(56px,7vw,96px) max(4vw,16px) 40px}
+footer .wrap{border-top:6px solid var(--ink);padding-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 48px;align-items:start}
+footer .fold>.in p{margin:0;max-width:64ch;color:var(--mute)}
+.src{font-size:14px;color:var(--mute);margin:0;padding-left:18px}
+.src li{margin-bottom:6px}
+
+@media(max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;border-left:0;border-top:6px solid var(--ink);padding:18px 0 0}}
+@media(max-width:760px){.vs{grid-template-columns:minmax(0,1fr)}.fold>.in{padding-left:0}.btn{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.ln path{transition:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#lineguide">Skip to the text version of the map</a>
 
-<header class="band">
-  <div class="wrap top">
-    <div>
-      <h1>Crip Transit Authority</h1>
-      <p class="sub">System map for <i>Disability, Algorithms &amp; Cyborg Futures</i>. Seven lines of ideas run through eleven readings and two earlier weeks. Transfer stations are where readings talk to each other.</p>
-    </div>
-    <ol class="how" aria-label="How to ride">
-      <li><b>1</b>Tap a station for the reading's core</li>
-      <li><b>2</b>Tap a line to ride one idea</li>
-      <li><b>3</b>Plan a trip between any two readings</li>
-    </ol>
+<header>
+  <div class="wrap">
+    <h1>Mind the Gap</h1>
+    <p class="sub">A transit map of disability, algorithms &amp; cyborgs.</p>
+    <p class="how">Tap a station to read it, tap a line to ride one idea, or plan a trip below.</p>
   </div>
 </header>
 
-<div class="alert" role="note"><span class="bul sm" style="background:var(--P)">P</span><p style="margin:0"><strong>Service advisory at Case-Mix Junction.</strong> Nebraska's interRAI tool cut care funding for nearly 900 people with developmental disabilities (NBC News, Sept. 2026). By January, 238 families had appealed and none had won a reversal. LB 958 now requires supervisor review of any downgrade. Service is extending to Ohio and Indiana.</p></div>
-
-<main class="band" id="map">
-  <div class="wrap">
-    <div class="legend" id="legend" aria-label="Lines: select one to highlight it"></div>
-    <div class="main" style="margin-top:14px">
+<main>
+<div class="mapsec" id="map"><div class="wrap">
+  <div class="legend" id="legend" aria-label="Lines: select one to highlight it"></div>
+  <div class="main">
+    <div>
       <div class="mapbox" id="mapbox"><svg id="svg" viewBox="20 0 1200 680" role="group" aria-label="Transit map of the readings. Stations are focusable; press Enter to open one."></svg></div>
-      <aside class="panel" id="panel" aria-live="polite"></aside>
+      <button class="advisory" id="advisory" type="button"><span class="bul sm" style="background:var(--P)" aria-hidden="true">P</span><span class="msg"><b>Service advisory</b> · Case-Mix Junction: Nebraska's interRAI cut care for ~900 people</span><span class="go" aria-hidden="true">→</span></button>
     </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
+</div></div>
+
+<section class="band" id="planner" aria-labelledby="planner-h">
+  <div class="wrap">
+    <h2 id="planner-h">Trip planner</h2>
+    <p class="lede">Pick two readings. Each stop on the route is one link you can write an essay paragraph from.</p>
+    <div class="tripctl">
+      <div class="fld"><label for="from">From</label><select id="from"></select></div>
+      <div class="fld"><label for="to">To</label><select id="to"></select></div>
+      <button class="btn" id="swap" type="button" aria-label="Swap direction">Swap ⇄</button>
+    </div>
+    <div class="trip"><h3 id="tripTitle"></h3><p id="tripMeta" class="reading"></p><ol class="rail" id="itin"></ol></div>
+  </div>
+</section>
+
+<section class="band" id="gaps" aria-labelledby="gaps-h">
+  <div class="wrap">
+    <h2 id="gaps-h">Mind the gap</h2>
+    <p class="lede">Where readings that share a line actually disagree. These make the best exam answers.</p>
+    <ol class="gaplist" id="gapList"></ol>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <details class="fold textmap" id="lineguide">
+      <summary>Text version of the map</summary>
+      <div class="in">
+        <p class="lede" style="margin:0">Every line as text: its stops in order, the connection between each pair, and an end-of-line exam question.</p>
+        <div class="lines" id="lineList"></div>
+      </div>
+    </details>
+  </div>
+</div>
 </main>
 
-<section class="band alt" id="planner">
-  <div class="wrap planner">
-    <div class="ctl">
-      <h2>Trip planner</h2>
-      <p style="margin:0">Pick any two readings. The route is a chain of connections you can write an essay paragraph from: each stop explains one link.</p>
-      <label for="from">From</label><select id="from"></select>
-      <label for="to">To</label><select id="to"></select>
-      <button class="btn" id="swap" type="button">Swap direction</button>
-    </div>
-    <div><h3 id="tripTitle"></h3><p id="tripMeta" class="reading"></p><ol class="itin" id="itin"></ol></div>
-  </div>
-</section>
-
-<section class="band" id="gaps">
+<footer>
   <div class="wrap">
-    <h2>Mind the gap</h2>
-    <p class="sub" style="margin:-6px 0 18px">Places where readings that share a line actually disagree. These make the best exam answers.</p>
-    <div class="grid2" id="gapGrid"></div>
-  </div>
-</section>
-
-<section class="band alt" id="lineguide">
-  <div class="wrap">
-    <h2>Line guide</h2>
-    <p class="sub" style="margin:-6px 0 18px">The whole map as text, line by line, with an end-of-line exam question for each.</p>
-    <div class="grid2" id="lineGrid"></div>
-  </div>
-</section>
-
-<section class="band" id="why">
-  <div class="wrap">
-    <h2>Why a transit map</h2>
-    <div class="why">
-      <p><b>Winner's overpasses were transit politics.</b> Low bridges on Long Island parkways kept buses, and the people who rode them, away from the beach. A route map is a way of asking who a system lets through.</p>
-      <p><b>Disabled activists fought for transit with their bodies.</b> In 1978 the Denver "Gang of 19" blocked city buses with their wheelchairs to demand lifts. ADAPT grew out of that fight for accessible public transit.</p>
-      <p><b>Maps are access-making.</b> Hamraie and Fritsch point to Mapping Access, where disabled and nondisabled people map buildings together. Maps are visual, though, so this one has a full text version, letter bullets for colour-blind riders, and keyboard-reachable stations.</p>
-    </div>
-  </div>
-</section>
-
-<footer class="band alt">
-  <div class="wrap">
-    <h2>Sources</h2>
-    <ol class="src" id="src"></ol>
+    <details class="fold">
+      <summary>About this map</summary>
+      <div class="in"><p>Winner's low overpasses on Long Island parkways were transit politics: they kept buses, and the people who rode them, away from the beach. Disabled activists fought for transit with their bodies too: in 1978 Denver's "Gang of 19" blocked city buses with their wheelchairs, and ADAPT grew out of that fight. Maps can make access (Hamraie and Fritsch point to Mapping Access), but they are visual, so this one has a full text version, letter bullets for colour-blind riders, and keyboard-reachable stations.</p></div>
+    </details>
+    <details class="fold">
+      <summary>Sources</summary>
+      <div class="in"><ol class="src" id="src"></ol></div>
+    </details>
   </div>
 </footer>
 
@@ -352,19 +378,18 @@ function panelStation(id){
   const s=ST[id],ls=linesAt(id);
   let x=`<div class="kick">${ls.map(L=>bul(L,1)).join('')}</div><h3>${s.n}</h3><p class="reading">${s.r} · ${s.wk}</p>
   <p class="core">${s.core}</p><ul>${s.els.map(e=>`<li>${e}</li>`).join('')}</ul>
-  <div class="terms">${s.t.map(t=>`<span>${t}</span>`).join('')}</div>${s.note?`<p class="note">${s.note}</p>`:''}
-  <div class="xfer"><h3 style="font-size:17px">Transfers</h3>`;
+  <p class="terms"><b>Key terms:</b> ${s.t.join(' · ')}</p>${s.note?`<p class="note">${s.note}</p>`:''}
+  <h4 class="lbl">Transfers</h4>`;
   ls.forEach(L=>{const st=LINES[L].stops,i=st.indexOf(id);[st[i-1],st[i+1]].filter(Boolean).forEach(nb=>{
     x+=`<div class="hop">${bul(L,1)}<div><button type="button" data-go="${nb}">${ST[nb].n}</button> · ${etxt(L,id,nb)}</div></div>`})});
-  x+='</div>';
-  GAPS.filter(g=>g.a===id||g.b===id).forEach(g=>{x+=`<div class="gapnote"><b>Mind the gap: ${g.q}</b> ${g.a===id?g.x:g.y}</div>`});
+  GAPS.filter(g=>g.a===id||g.b===id).forEach(g=>{x+=`<h4 class="lbl">Mind the gap</h4><p class="gapq"><b>${g.q}</b> ${g.a===id?g.x:g.y}</p>`});
   return x;
 }
 function panelLine(L){
   const l=LINES[L],s=l.stops;
   return `<div class="kick">${bul(L)}</div><h3>${l.name}</h3><p class="core">${l.def}</p>
-  <ol class="edges">${s.slice(0,-1).map((a,i)=>`<li><b>${ST[a].n} → ${ST[s[i+1]].n}.</b> ${etxt(L,a,s[i+1])}</li>`).join('')}</ol>
-  <details><summary>End-of-line exam question</summary><p><b>${l.q}</b></p><p>${l.a}</p></details>`;
+  <ol class="rail" style="--c:var(--${L})">${s.slice(0,-1).map((a,i)=>`<li><b>${ST[a].n} → ${ST[s[i+1]].n}.</b> ${etxt(L,a,s[i+1])}</li>`).join('')}</ol>
+  <details class="fold" style="margin-top:12px"><summary>End-of-line exam question</summary><div class="in"><p><b>${l.q}</b></p><p>${l.a}</p></div></details>`;
 }
 function selectStation(id){
   activeSt=id;activeLine=null;
@@ -381,6 +406,10 @@ svg.addEventListener('keydown',e=>{const g=e.target.closest('.st');if(g&&(e.key=
 $('#legend').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const L=c.dataset.l;
   if(activeLine===L){setLine(null);$('#panel').innerHTML=panelStation(activeSt)}else{setLine(L);$('#panel').innerHTML=panelLine(L)}});
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)selectStation(b.dataset.go)});
+$('#advisory').addEventListener('click',()=>{selectStation('NB');const p=$('#panel'),r=p.getBoundingClientRect();if(r.top>innerHeight-80||r.bottom<0)p.scrollIntoView({block:'start'})});
+const openGuide=()=>{const d=$('#lineguide');d.open=true;d.querySelector('summary').focus()};
+document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();openGuide()});
+if(location.hash==='#lineguide')openGuide();
 
 /* trip planner: fewest stops, transfers cost extra */
 function route(a,b){
@@ -421,11 +450,11 @@ $('#from').addEventListener('change',plan);$('#to').addEventListener('change',pl
 $('#swap').addEventListener('click',()=>{const f=$('#from').value;$('#from').value=$('#to').value;$('#to').value=f;plan()});
 
 /* gaps, line guide, sources */
-$('#gapGrid').innerHTML=GAPS.map(g=>`<div class="card"><h3>${g.q}</h3><div class="vs"><div><b>${ST[g.a].n}</b><br>${g.x}</div><div><b>${ST[g.b].n}</b><br>${g.y}</div></div></div>`).join('');
-$('#lineGrid').innerHTML=ORDER.map(L=>{const l=LINES[L];return `<div class="card"><h3 style="display:flex;gap:10px;align-items:center">${bul(L)}${l.name}</h3><p style="margin:0">${l.def}</p>
-  <ol class="strip" style="color:var(--${L})" aria-label="Stops">${l.stops.map(s=>`<li><span class="s">${ST[s].n}</span></li>`).join('')}</ol>
-  <details><summary>Connections, stop by stop</summary><ol class="edges">${l.stops.slice(0,-1).map((a,i)=>`<li><b>${ST[a].n} → ${ST[l.stops[i+1]].n}.</b> ${etxt(L,a,l.stops[i+1])}</li>`).join('')}</ol></details>
-  <details><summary>End-of-line exam question</summary><p><b>${l.q}</b></p><p>${l.a}</p></details></div>`}).join('');
+$('#gapList').innerHTML=GAPS.map(g=>`<li><details class="fold"><summary><span><span class="q">${g.q}</span><span class="who">${ST[g.a].n} vs ${ST[g.b].n}</span></span></summary>
+  <div class="in vs"><div><b>${ST[g.a].n}</b><br>${g.x}</div><div><b>${ST[g.b].n}</b><br>${g.y}</div></div></details></li>`).join('');
+$('#lineList').innerHTML=ORDER.map(L=>{const l=LINES[L],s=l.stops;return `<section class="tline" aria-labelledby="tl-${L}"><h3 id="tl-${L}">${bul(L)}${l.name}</h3><p>${l.def}</p>
+  <ol class="rail" style="--c:var(--${L})" aria-label="${l.name} stops">${s.map((id,i)=>`<li><b>${ST[id].n}</b> <span class="au">${ST[id].au}</span>${s[i+1]?`<p class="conn">→ ${ST[s[i+1]].n}: ${etxt(L,id,s[i+1])}</p>`:''}</li>`).join('')}</ol>
+  <details class="fold"><summary>End-of-line exam question</summary><div class="in"><p class="examq">${l.q}</p><p>${l.a}</p></div></details></section>`}).join('');
 $('#src').innerHTML=SRC.map(s=>`<li>${s}</li>`).join('');
 
 selectStation('HF');plan();
